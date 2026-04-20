@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Simulateur Amen Bank</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#F2F6FC;padding:10px;font-size:13px}
+.hdr{background:#003087;color:white;padding:10px 14px;border-radius:8px;margin-bottom:10px}
+.hdr h2{font-size:14px;font-weight:bold;margin-bottom:2px}
+.hdr p{font-size:11px;color:#85B7EB}
+.card{background:white;border:1px solid #dce3ed;border-radius:8px;padding:10px;margin-bottom:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+label{font-size:11px;color:#666;display:block;margin-bottom:4px}
+select{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:12px;color:#222;background:white}
+.srow{display:flex;align-items:center;gap:8px}
+.srow input[type=range]{flex:1;accent-color:#003087}
+.sv{font-size:13px;font-weight:bold;color:#003087;min-width:20px;text-align:center}
+.btn-add{width:100%;background:#003087;color:white;border:none;border-radius:6px;padding:9px;font-size:13px;font-weight:bold;cursor:pointer;margin-top:2px}
+.btn-add:hover{background:#185FA5}
+.slist{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.sitem{display:flex;align-items:center;justify-content:space-between;background:#EBF5FB;border-radius:6px;padding:6px 10px}
+.sitem-name{font-size:12px;color:#003087;font-weight:bold}
+.sbadge{background:#003087;color:white;border-radius:99px;padding:2px 8px;font-size:11px}
+.sdel{background:none;border:none;color:#999;cursor:pointer;font-size:14px;font-weight:bold;line-height:1}
+.sempty{text-align:center;font-size:11px;color:#aaa;padding:10px 0}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.kp{border-radius:6px;padding:10px 12px}
+.kp.b{background:#EBF5FB}
+.kp.g{background:#E9F7EF}
+.kl{font-size:10px;color:#666;margin-bottom:3px}
+.kv{font-size:22px;font-weight:bold}
+.kp.b .kv{color:#003087}
+.kp.g .kv{color:#1E8449}
+.gauge-wrap{background:white;border:1px solid #dce3ed;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.glabel{font-size:11px;color:#666;margin-bottom:6px;font-weight:bold}
+.gbg{height:12px;background:#eee;border-radius:99px;overflow:hidden;margin:4px 0}
+.gfl{height:100%;border-radius:99px;background:#003087;transition:width 0.4s ease}
+.gtk{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-bottom:4px}
+.om{text-align:center;font-size:12px;font-weight:bold;padding:7px 10px;border-radius:6px;margin-top:4px}
+.om.ok{background:#E9F7EF;color:#1E8449}
+.om.nok{background:#EBF5FB;color:#003087}
+.table-wrap{background:white;border:1px solid #dce3ed;border-radius:8px;overflow:hidden}
+.ttl{font-size:11px;font-weight:bold;color:#003087;padding:8px 12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.btn-rst{background:none;border:1px solid #ccc;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;color:#666}
+.btn-rst:hover{background:#f5f5f5}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#003087;color:white;padding:6px 7px;text-align:left;font-weight:500}
+td{padding:5px 7px;border-bottom:1px solid #f0f0f0;color:#222}
+tr:nth-child(even) td{background:#F7FAFD}
+tr.mod td{background:#EBF5FB}
+.bc{background:#FDEDEC;color:#7F1010;border-radius:99px;padding:1px 6px;font-size:9px;white-space:nowrap}
+.bh{background:#FDEBD0;color:#784212;border-radius:99px;padding:1px 6px;font-size:9px;white-space:nowrap}
+.bm{background:#FEF9E7;color:#7D6608;border-radius:99px;padding:1px 6px;font-size:9px;white-space:nowrap}
+.bs{background:#E9F7EF;color:#1E8449;border-radius:99px;padding:1px 6px;font-size:9px;white-space:nowrap}
+.plus-badge{background:#003087;color:white;border-radius:99px;padding:1px 5px;font-size:9px;margin-left:4px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h2>Simulateur d'expansion strategique — Amen Bank</h2>
+  <p>Ajoutez des agences dans n'importe quels gouvernorats simultanement</p>
+</div>
+
+<div class="card">
+  <div class="row2">
+    <div>
+      <label>Gouvernorat cible</label>
+      <select id="selGouv"></select>
+    </div>
+    <div>
+      <label>Nouvelles agences : <span id="sliderVal" style="font-weight:bold;color:#003087">1</span></label>
+      <div class="srow">
+        <input type="range" id="slider" min="1" max="10" step="1" value="1"
+          oninput="document.getElementById('sliderVal').textContent=this.value">
+      </div>
+    </div>
+  </div>
+  <button class="btn-add" onclick="addEntry()">+ Ajouter au scenario</button>
+  <div class="slist" id="scenarioList">
+    <div class="sempty">Aucun gouvernorat selectionne — choisissez un gouvernorat ci-dessus</div>
+  </div>
+</div>
+
+<div class="kg">
+  <div class="kp b">
+    <div class="kl">Nouvelles agences</div>
+    <div class="kv" id="kpiNew">0</div>
+  </div>
+  <div class="kp b">
+    <div class="kl">Total agences Amen</div>
+    <div class="kv" id="kpiTotal">162</div>
+  </div>
+  <div class="kp g">
+    <div class="kl">PDM nationale simulee</div>
+    <div class="kv" id="kpiPDM">8.01%</div>
+  </div>
+  <div class="kp g">
+    <div class="kl">Gain PDM</div>
+    <div class="kv" id="kpiGain">+0.00 pt</div>
+  </div>
+</div>
+
+<div class="gauge-wrap">
+  <div class="glabel">Progression vers l'objectif 12% de PDM nationale</div>
+  <div class="gbg">
+    <div class="gfl" id="gaugeFill" style="width:40%"></div>
+  </div>
+  <div class="gtk">
+    <span>0%</span>
+    <span id="gaugeVal" style="color:#003087;font-weight:bold">8.01% simule</span>
+    <span style="color:#1E8449;font-weight:bold">Objectif 12%</span>
+    <span>20%</span>
+  </div>
+  <div class="om nok" id="objMsg">3.99% restant pour atteindre l'objectif 12%</div>
+</div>
+
+<div class="table-wrap">
+  <div class="ttl">
+    Tableau comparatif — 24 gouvernorats
+    <button class="btn-rst" onclick="resetAll()">Reinitialiser</button>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Gouvernorat</th>
+          <th style="text-align:center">Ag. act.</th>
+          <th style="text-align:center">+ Nouv.</th>
+          <th style="text-align:center">Ag. sim.</th>
+          <th style="text-align:center">PDM act.</th>
+          <th style="text-align:center">PDM sim.</th>
+          <th style="text-align:center">Gain</th>
+          <th>Zone actuelle</th>
+          <th>Zone simulee</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var TOTAL_NAT = 2023;
+var TOTAL_AMEN = 162;
+var scenario = {};
+
+var DATA = [
+  {g:"Tunis",      a:52, t:481, p:1084000, e:148626},
+  {g:"Ariana",     a:19, t:142, p:668000,  e:60500},
+  {g:"Ben Arous",  a:14, t:155, p:723000,  e:57600},
+  {g:"Manouba",    a:5,  t:47,  p:427000,  e:22700},
+  {g:"Nabeul",     a:13, t:153, p:875000,  e:55000},
+  {g:"Zaghouan",   a:1,  t:22,  p:192000,  e:8500},
+  {g:"Bizerte",    a:2,  t:82,  p:600000,  e:38000},
+  {g:"Beja",       a:1,  t:34,  p:303000,  e:11600},
+  {g:"Jendouba",   a:1,  t:38,  p:405000,  e:13850},
+  {g:"Le Kef",     a:1,  t:21,  p:258000,  e:9800},
+  {g:"Siliana",    a:1,  t:17,  p:226000,  e:8600},
+  {g:"Sousse",     a:12, t:172, p:752000,  e:50000},
+  {g:"Monastir",   a:4,  t:97, p:591000,  e:39000},
+  {g:"Mahdia",     a:4,  t:43,  p:411000,  e:17500},
+  {g:"Sfax",       a:14, t:219, p:1025000, e:59892},
+  {g:"Kairouan",   a:1,  t:35,  p:602000,  e:26000},
+  {g:"Kasserine",  a:2,  t:25,  p:468000,  e:21400},
+  {g:"Sidi Bouzid",a:1,  t:26,  p:489000,  e:17814},
+  {g:"Gabes",      a:4,  t:47,  p:374000,  e:15800},
+  {g:"Medenine",   a:6,  t:85,  p:497000,  e:22900},
+  {g:"Tataouine",  a:1,  t:18,  p:163000,  e:7200},
+  {g:"Gafsa",      a:1,  t:34,  p:370000,  e:24000},
+  {g:"Tozeur",     a:1,  t:14,  p:116000,  e:5800},
+  {g:"Kebili",     a:1,  t:16,  p:165000,  e:7200}
+];
+
+function getZone(p, e, a) {
+  var ipt = (p + e) / (a + 1);
+  if (ipt >= 241523) return "TP";
+  if (ipt >= 168737) return "P";
+  if (ipt >= 95914)  return "S";
+  return "St";
+}
+
+function zoneBadge(z) {
+  if (z === "TP") return "<span class='bc'>Tres Prioritaire</span>";
+  if (z === "P")  return "<span class='bh'>Prioritaire</span>";
+  if (z === "S")  return "<span class='bm'>Satisfaisante</span>";
+  return "<span class='bs'>Saturee</span>";
+}
+
+function populate() {
+  var sel = document.getElementById("selGouv");
+  DATA.forEach(function(d) {
+    var o = document.createElement("option");
+    o.value = d.g;
+    o.textContent = d.g;
+    sel.appendChild(o);
+  });
+}
+
+function addEntry() {
+  var g = document.getElementById("selGouv").value;
+  var n = parseInt(document.getElementById("slider").value);
+  scenario[g] = (scenario[g] || 0) + n;
+  render();
+}
+
+function removeEntry(g) {
+  delete scenario[g];
+  render();
+}
+
+function resetAll() {
+  scenario = {};
+  document.getElementById("slider").value = 1;
+  document.getElementById("sliderVal").textContent = "1";
+  render();
+}
+
+function render() {
+  var totalNew = 0;
+  var keys = Object.keys(scenario);
+  keys.forEach(function(k) { totalNew += scenario[k]; });
+
+  var totalAmen = TOTAL_AMEN + totalNew;
+  var totalAll  = TOTAL_NAT  + totalNew;
+  var pdmSim    = totalAmen / totalAll * 100;
+  var pdmAct    = TOTAL_AMEN / TOTAL_NAT * 100;
+  var gain      = pdmSim - pdmAct;
+
+  document.getElementById("kpiNew").textContent   = totalNew;
+  document.getElementById("kpiTotal").textContent = totalAmen;
+  document.getElementById("kpiPDM").textContent   = pdmSim.toFixed(2) + "%";
+  document.getElementById("kpiGain").textContent  = "+" + gain.toFixed(2) + " pt";
+
+  var pct = Math.min(pdmSim / 20 * 100, 100);
+  document.getElementById("gaugeFill").style.width = pct.toFixed(1) + "%";
+  document.getElementById("gaugeVal").textContent  = pdmSim.toFixed(2) + "% simule";
+
+  var omEl = document.getElementById("objMsg");
+  if (pdmSim >= 12) {
+    omEl.className   = "om ok";
+    omEl.textContent = "Objectif 12% atteint !";
+  } else {
+    omEl.className   = "om nok";
+    omEl.textContent = (12 - pdmSim).toFixed(2) + "% restant pour atteindre l'objectif 12%";
+  }
+
+  var listEl = document.getElementById("scenarioList");
+  if (keys.length === 0) {
+    listEl.innerHTML = "<div class='sempty'>Aucun gouvernorat selectionne — choisissez un gouvernorat ci-dessus</div>";
+  } else {
+    listEl.innerHTML = keys.map(function(g) {
+      return "<div class='sitem'>" +
+        "<span class='sitem-name'>" + g + "</span>" +
+        "<div style='display:flex;align-items:center;gap:8px'>" +
+        "<span class='sbadge'>+" + scenario[g] + " agence" + (scenario[g] > 1 ? "s" : "") + "</span>" +
+        "<button class='sdel' onclick=\"removeEntry('" + g + "')\">x</button>" +
+        "</div></div>";
+    }).join("");
+  }
+
+  document.getElementById("tableBody").innerHTML = DATA.map(function(d) {
+    var nv   = scenario[d.g] || 0;
+    var asSim = d.a + nv;
+    var tsSim = d.t + nv;
+    var pdmA  = (d.a / d.t * 100).toFixed(2) + "%";
+    var pdmS  = (asSim / tsSim * 100).toFixed(2) + "%";
+    var gVal  = (asSim / tsSim * 100 - d.a / d.t * 100).toFixed(2);
+    var gStr  = nv > 0 ? (parseFloat(gVal) >= 0 ? "+" : "") + gVal + " pt" : "—";
+    var zA    = getZone(d.p, d.e, d.a);
+    var zS    = getZone(d.p, d.e, asSim);
+    var modCl = nv > 0 ? " class='mod'" : "";
+
+    return "<tr" + modCl + ">" +
+      "<td><b>" + d.g + "</b>" +
+      (nv > 0 ? "<span class='plus-badge'>+" + nv + "</span>" : "") +
+      "</td>" +
+      "<td style='text-align:center'>" + d.a + "</td>" +
+      "<td style='text-align:center;color:#003087;font-weight:bold'>" + (nv > 0 ? "+" + nv : "—") + "</td>" +
+      "<td style='text-align:center;font-weight:" + (nv > 0 ? "bold" : "normal") + "'>" + asSim + "</td>" +
+      "<td style='text-align:center'>" + pdmA + "</td>" +
+      "<td style='text-align:center;font-weight:" + (nv > 0 ? "bold" : "normal") + ";color:" + (nv > 0 ? "#003087" : "inherit") + "'>" + pdmS + "</td>" +
+      "<td style='text-align:center;color:" + (nv > 0 ? "#1E8449" : "#aaa") + "'>" + gStr + "</td>" +
+      "<td>" + zoneBadge(zA) + "</td>" +
+      "<td>" + zoneBadge(zS) + "</td>" +
+      "</tr>";
+  }).join("");
+}
+
+populate();
+render();
+</script>
+</body>
+</html>
